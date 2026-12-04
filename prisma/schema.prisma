@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model AdminUser {
+  id           String     @id @default(cuid())
+  username     String     @unique
+  passwordHash String
+  role         String     @default("EDITOR")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  logs         AdminLog[]
+}
+
+model AdminLog {
+  id        String    @id @default(cuid())
+  userId    String?
+  username  String
+  action    String
+  entity    String
+  entityId  String?
+  createdAt DateTime  @default(now())
+  user      AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+}
+
+model NewsPost {
+  id          String   @id @default(cuid())
+  legacyId    String?  @unique
+  title       String
+  slug        String   @unique
+  excerpt     String   @default("")
+  body        String
+  category    String   @default("Новини")
+  tags        String   @default("")
+  coverUrl    String   @default("")
+  status      String   @default("DRAFT")
+  publishedAt DateTime?
+  scheduledAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, publishedAt])
+}
+
+model Page {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @default("")
+  body        String
+  blocksJson  String   @default("[]")
+  coverUrl    String   @default("")
+  status      String   @default("DRAFT")
+  sortOrder   Int      @default(0)
+  showInMenu  Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Event {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @default("")
+  body        String   @default("")
+  startsAt    DateTime
+  venue       String   @default("")
+  coverUrl    String   @default("")
+  status      String   @default("PUBLISHED")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([status, startsAt])
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  title       String
+  description String   @default("")
+  category    String   @default("Загальні документи")
+  fileUrl     String
+  status      String   @default("PUBLISHED")
+  updatedAt   DateTime @updatedAt
+  createdAt   DateTime @default(now())
+}
+
+model StaffMember {
+  id        String   @id @default(cuid())
+  name      String
+  position  String
+  bio       String   @default("")
+  photoUrl  String   @default("")
+  sortOrder Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryAlbum {
+  id          String         @id @default(cuid())
+  title       String
+  description String         @default("")
+  isVisible   Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  photos      GalleryPhoto[]
+}
+
+model GalleryPhoto {
+  id        String      @id @default(cuid())
+  albumId   String
+  imageUrl  String
+  caption   String      @default("")
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+  album     GalleryAlbum @relation(fields: [albumId], references: [id], onDelete: Cascade)
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
